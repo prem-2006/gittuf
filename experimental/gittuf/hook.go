@@ -56,6 +56,12 @@ func (r *Repository) UpdateGitHook(hookType HookType, content []byte, force bool
 	if err := os.WriteFile(hookFile, content, 0o700); err != nil { // nolint:gosec
 		return fmt.Errorf("writing %s hook: %w", hookType, err)
 	}
+
+	// os.WriteFile only sets the mode when it creates the file, so make sure
+	// an existing hook that was overwritten with force is executable too.
+	if err := os.Chmod(hookFile, 0o700); err != nil {
+		return fmt.Errorf("making %s hook executable: %w", hookType, err)
+	}
 	return nil
 }
 
